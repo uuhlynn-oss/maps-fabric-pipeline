@@ -1,6 +1,6 @@
 # MAPS Fabric Data Pipeline
 
-A metadata-driven data migration pipeline from the MAPS team project on Microsoft Fabric. This repository includes schema registration code with local unit tests and a Fabric Git demo that takes one synthetic CSV through Bronze ingestion, type inference, profiling, and data quality checks.
+A metadata-driven data migration pipeline from the MAPS team project on Microsoft Fabric. The repository includes locally tested schema registration code and a Fabric Git demo designed to process one synthetic CSV from Bronze ingestion through data quality checks.
 
 | Path | What to explore | Verification |
 |---|---|---|
