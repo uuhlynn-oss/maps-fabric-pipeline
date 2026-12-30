@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "MAPS_Demo_Schema"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "34a7ea8d-ced4-5b02-ae41-20d6e60753a6"
+  }
+}

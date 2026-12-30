@@ -1,0 +1,320 @@
+{
+  "properties": {
+    "parameters": {
+      "customer_name": {
+        "type": "string",
+        "defaultValue": "Demo"
+      },
+      "customer_id": {
+        "type": "string",
+        "defaultValue": "demo"
+      },
+      "ingest_date": {
+        "type": "string",
+        "defaultValue": "2026-09-15"
+      },
+      "batch_id": {
+        "type": "string",
+        "defaultValue": "demo-001"
+      },
+      "file_id": {
+        "type": "string",
+        "defaultValue": "10000000-0000-4000-8000-000000000001"
+      },
+      "file_name": {
+        "type": "string",
+        "defaultValue": "sample.csv"
+      }
+    },
+    "activities": [
+      {
+        "name": "Initialize_Demo",
+        "type": "TridentNotebook",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "notebookId": "ff13ebaa-9e19-52fa-afc3-86f297f7ba63",
+          "parameters": {
+            "customer_name": {
+              "type": "string",
+              "value": {
+                "type": "Expression",
+                "value": "@pipeline().parameters.customer_name"
+              }
+            },
+            "customer_id": {
+              "type": "string",
+              "value": {
+                "type": "Expression",
+                "value": "@pipeline().parameters.customer_id"
+              }
+            },
+            "ingest_date": {
+              "type": "string",
+              "value": {
+                "type": "Expression",
+                "value": "@pipeline().parameters.ingest_date"
+              }
+            },
+            "batch_id": {
+              "type": "string",
+              "value": {
+                "type": "Expression",
+                "value": "@pipeline().parameters.batch_id"
+              }
+            },
+            "file_name": {
+              "type": "string",
+              "value": {
+                "type": "Expression",
+                "value": "@pipeline().parameters.file_name"
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "Bronze_Load",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "Initialize_Demo",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "notebookId": "d87695de-3d84-5757-a45a-c03f090c44df",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "customer_name": {
+              "value": {
+                "value": "@pipeline().parameters.customer_name",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "customer_id": {
+              "value": {
+                "value": "@pipeline().parameters.customer_id",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "ingest_date": {
+              "value": {
+                "value": "@pipeline().parameters.ingest_date",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "batch_id": {
+              "value": {
+                "value": "@pipeline().parameters.batch_id",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "pipeline_run_id": {
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "files": {
+              "value": {
+                "value": "@string(createArray(addProperty(addProperty(json('{}'), 'file_id', pipeline().parameters.file_id), 'file_name', pipeline().parameters.file_name)))",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "name": "schema_management",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "Bronze_Load",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "notebookId": "34a7ea8d-ced4-5b02-ae41-20d6e60753a6",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "file_id": {
+              "value": {
+                "value": "@pipeline().parameters.file_id",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "name": "type_inference",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "schema_management",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "notebookId": "febee82a-cd64-5df7-b1f1-2b1067dedf3a",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "batch_id": {
+              "value": {
+                "value": "@pipeline().parameters.batch_id",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "file_id": {
+              "value": {
+                "value": "@pipeline().parameters.file_id",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "name": "Profiling",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "type_inference",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "notebookId": "46769e67-e6fd-594a-8f63-80b304f0cfac",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "batch_id": {
+              "value": {
+                "value": "@pipeline().parameters.batch_id",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "file_id": {
+              "value": {
+                "value": "@pipeline().parameters.file_id",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "name": "Technical_dq",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "Profiling",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "notebookId": "65d21aa9-0f03-5185-a20e-5cc50d647d3a",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "pipeline_run_id": {
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "batch_id": {
+              "value": {
+                "value": "@pipeline().parameters.batch_id",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "file_id": {
+              "value": {
+                "value": "@pipeline().parameters.file_id",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "dq_run_id": {
+              "value": "",
+              "type": "string"
+            },
+            "attempt_no": {
+              "value": "0",
+              "type": "int"
+            },
+            "run_kind": {
+              "value": "INITIAL",
+              "type": "string"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

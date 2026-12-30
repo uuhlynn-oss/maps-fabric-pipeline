@@ -1,0 +1,5 @@
+cleansing_set_version,cleansing_rule_id,rule_name,target_selector_json,rule_parameters_json,description
+cleansing-1.1.0,CLN_NORMALIZE_NEWLINES,Normalize line endings,"{""type"":""ALL_SCHEMA_COLUMNS""}","{""from"":[""CRLF"",""CR""],""to"":""LF""}",Normalize CRLF and CR to LF while preserving in-cell line breaks.
+cleansing-1.1.0,CLN_TRIM_BOUNDARY_WHITESPACE,Trim boundary whitespace,"{""type"":""ALL_SCHEMA_COLUMNS""}","{""scope"":""BOUNDARY_ONLY"",""unicode_whitespace"":true}",Trim defined Unicode whitespace at value boundaries while preserving inner characters.
+cleansing-1.1.0,CLN_SEMANTIC_PHONE_FORMAT,Format phone number,"{""type"":""SEMANTIC_TYPE"",""semantic_types"":[""PHONE""]}","{""digits"":11,""separators"":[""SPACE"",""TAB"",""DOT"",""HYPHEN""],""output"":""000-0000-0000""}","Rewrite 11 ASCII digits as 3-4-4, keeping leading zeros. Failed rows only."
+cleansing-1.1.0,CLN_SEMANTIC_DATE_FORMAT,Format date of birth,"{""type"":""SEMANTIC_TYPE"",""semantic_types"":[""DATE_OF_BIRTH""]}","{""inputs"":[""yyyy-M-d"",""yyyy/M/d"",""yyyy.M.d"",""yyyyMMdd""],""output"":""yyyy-MM-dd""}",Rewrite an existing year-month-day date. Impossible dates are not changed.
